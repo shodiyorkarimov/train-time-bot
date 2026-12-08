@@ -1,0 +1,10 @@
+# Virtual environment
+venv/
+
+# Maxfiy kalitlar va tokenlar
+.env
+
+# Python vaqtinchalik fayllari
+__pycache__/
+*.pyc
+.pytest_cache/

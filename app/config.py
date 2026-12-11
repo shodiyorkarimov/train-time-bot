@@ -2,28 +2,33 @@ import os
 from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 
-# .env faylidagi o'zgaruvchilarni muhitga yuklaymiz
 load_dotenv()
 
-# Vaqt mintaqasi har doim Toshkent vaqti bo'ladi
 TZ = ZoneInfo("Asia/Tashkent")
 
-# Google Sheets sozlamalari
-GOOGLE_CREDENTIALS_FILE = os.getenv("GOOGLE_CREDENTIALS_FILE", "")
-GOOGLE_SHEETS_ID = os.getenv("GOOGLE_SHEETS_ID", "")
+TELEGRAM_BOT_TOKEN = (
+    os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN") or ""
+).strip()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+SPREADSHEET_ID = (
+    os.getenv("SPREADSHEET_ID") or os.getenv("GOOGLE_SHEETS_ID") or ""
+).strip()
+GOOGLE_SERVICE_ACCOUNT_FILE = (
+    os.getenv("GOOGLE_SERVICE_ACCOUNT_FILE")
+    or os.getenv("SERVICE_ACCOUNT_FILE")
+    or "service_account.json"
+).strip()
+GOOGLE_SERVICE_ACCOUNT_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "").strip()
 
-# Telegram va Gemini kalitlari (keyingi etaplar uchun tayyor turadi)
-BOT_TOKEN = os.getenv("BOT_TOKEN", "")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+_admin_raw = os.getenv("ADMIN_TELEGRAM_ID", "0").strip()
+ADMIN_TELEGRAM_ID = int(_admin_raw) if _admin_raw.isdigit() else 0
 
+_group_raw = os.getenv("TARGET_GROUP_ID", "0").strip()
+try:
+    TARGET_GROUP_ID = int(_group_raw) if _group_raw else 0
+except ValueError:
+    TARGET_GROUP_ID = 0
 
-def validate_sheets_config() -> None:
-    """Sheets'ga ulanish uchun zarur sozlamalar borligini tekshiradi."""
-    if not GOOGLE_CREDENTIALS_FILE:
-        raise ValueError(".env faylida GOOGLE_CREDENTIALS_FILE ko'rsatilmagan!")
-    if not os.path.exists(GOOGLE_CREDENTIALS_FILE):
-        raise FileNotFoundError(
-            f"Service account JSON fayli topilmadi: {GOOGLE_CREDENTIALS_FILE}"
-        )
-    if not GOOGLE_SHEETS_ID:
-        raise ValueError(".env faylida GOOGLE_SHEETS_ID ko'rsatilmagan!")
+WEBHOOK_URL: str = os.getenv("WEBHOOK_URL", "").strip().rstrip("/")
+WEBHOOK_SECRET: str = os.getenv("WEBHOOK_SECRET", "elektrichka_secret_2026").strip()
+TICK_SECRET: str = os.getenv("TICK_SECRET", "tick_secret_2026").strip()

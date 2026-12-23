@@ -113,44 +113,59 @@ def setup_handlers(dp: Dispatcher, service: BotService, bot: Bot) -> None:
         )
 
     @router.message(Command("elon"))
+    @router.message(F.photo, F.caption.startswith("/elon"))
     async def cmd_elon(message: Message) -> None:
-        if not is_admin(message):
-            return
+      if not is_admin(message):
+        return
 
-        # /elon dan keyingi matnni ajratib olish
-        text = (message.text or "").replace("/elon", "", 1).strip()
-        if not text:
-            await message.reply("Foydalanish: /elon <xabar matni>")
-            return
+      # Rasm bormi yoki yo'qligini tekshirish
+      photo_id = message.photo[-1].file_id if message.photo else None
+      raw_text = message.caption if photo_id else (message.text or "")
 
-        # 1. Guruhga yuborish
-        sent_group = False
-        if TARGET_GROUP_ID:
-            try:
-                await bot.send_message(chat_id=TARGET_GROUP_ID, text=text)
-                sent_group = True
-            except Exception as exc:
-                logger.exception("Guruhga e'lon yuborishda xato:")
-                await message.reply(f"Guruhga yuborishda xato: {exc}")
+      # /elon dan keyingi matnni ajratib olish
+      text = raw_text.replace("/elon", "", 1).strip()
+      if not text and not photo_id:
+        await message.reply("Foydalanish: /elon <xabar matni> (yoki rasm bilan)")
+        return
 
-        # 2. Userlarga yuborish (savollar_log dagi noyob user_id lar)
-        user_ids = await asyncio.to_thread(service.cache.get_all_user_ids)
-        ok, fail = 0, 0
-        for uid in user_ids:
-            if uid == TARGET_GROUP_ID or uid == ADMIN_TELEGRAM_ID:
-                continue
-            try:
-                await bot.send_message(chat_id=uid, text=text)
-                ok += 1
-                await asyncio.sleep(0.05)  # Telegram flood limitdan saqlanish
-            except Exception:
-                fail += 1
+      # 1. Guruhga yuborish
+      sent_group = False
+      if TARGET_GROUP_ID:
+        try:
+          if photo_id:
+            await bot.send_photo(
+                chat_id=TARGET_GROUP_ID, photo=photo_id, caption=text or None
+            )
+          else:
+            await bot.send_message(chat_id=TARGET_GROUP_ID, text=text)
+          sent_group = True
+        except Exception as exc:
+          logger.exception("Guruhga e'lon yuborishda xato:")
+          await message.reply(f"Guruhga yuborishda xato: {exc}")
 
-        await message.reply(
-            f"✅ E'lon yuborildi!\n"
-            f"• Guruh: {'yuborildi' if sent_group else 'yuborilmadi'}\n"
-            f"• Userlar: {ok} ta yetkazildi, {fail} ta xato"
-        )
+      # 2. Userlarga yuborish (savollar_log dagi noyob user_id lar)
+      user_ids = await asyncio.to_thread(service.cache.get_all_user_ids)
+      ok, fail = 0, 0
+      for uid in user_ids:
+        if uid == TARGET_GROUP_ID or uid == ADMIN_TELEGRAM_ID:
+          continue
+        try:
+          if photo_id:
+            await bot.send_photo(
+                chat_id=uid, photo=photo_id, caption=text or None
+            )
+          else:
+            await bot.send_message(chat_id=uid, text=text)
+          ok += 1
+          await asyncio.sleep(0.05)  # Telegram flood limitdan saqlanish
+        except Exception:
+          fail += 1
+
+      await message.reply(
+          "✅ E'lon yuborildi!\n"
+          f"• Guruh: {'yuborildi' if sent_group else 'yuborilmadi'}\n"
+          f"• Userlar: {ok} ta yetkazildi, {fail} ta xato"
+      )
 
     @router.message(F.text)
     async def handle_text(message: Message) -> None:

@@ -112,10 +112,10 @@ def setup_handlers(dp: Dispatcher, service: BotService, bot: Bot) -> None:
             f"• Guruhga yuborilgan yangi o'zgarishlar: {len(sent_rows)} ta"
         )
 
-        @router.message(Command("elon"))
-        async def cmd_elon(message: Message) -> None:
-            if not is_admin(message):
-                return
+    @router.message(Command("elon"))
+    async def cmd_elon(message: Message) -> None:
+        if not is_admin(message):
+            return
 
         # /elon dan keyingi matnni ajratib olish
         text = (message.text or "").replace("/elon", "", 1).strip()

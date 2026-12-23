@@ -148,3 +148,17 @@ class SheetsCache:
 
     def mark_changes_sent(self, row_nums: list[int]) -> None:
         """ozgarishlar varag'idagi yuborilgan qatorlar holatini 'yuborildi' ga o'zgartiradi."""
+    def get_all_user_ids(self) -> list[int]:
+        """savollar_log varag'idagi barcha noyob user_id larni qaytaradi."""
+        try:
+            ws = self.spreadsheet.worksheet("savollar_log")
+            rows = ws.get_all_records()
+        except Exception:
+            return []
+
+        user_ids: set[int] = set()
+        for row in rows:
+            raw_id = str(row.get("user_id", "")).strip()
+            if raw_id.isdigit():
+                user_ids.add(int(raw_id))
+        return list(user_ids)
